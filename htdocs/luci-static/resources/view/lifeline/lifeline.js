@@ -83,7 +83,13 @@ return view.extend({
 		var st = this.status || {};
 		var server = uci.get('lifeline', 'main', 'bind_addr') || st.lan_ip || '192.168.1.1';
 		var port = uci.get('lifeline', 'main', 'sip_port') || st.sip_port || '5070';
-		var serverDisplay = (String(port) === '5070') ? server : (server + ':' + port);
+		// Omit the port only when it's the true SIP standard default
+		// (5060) that a bare "server" URI already implies. Lifeline's own
+		// default is 5070 specifically so it never collides with an
+		// existing 5060 transport — hiding it here (as this used to do,
+		// backwards) made Linphone fall back to 5060 when the copied
+		// value was pasted in without a port, so it could never register.
+		var serverDisplay = (String(port) === '5060') ? server : (server + ':' + port);
 		var intercomCode = uci.get('lifeline', 'main', 'intercom_code') || '*97';
 		var echoCode = uci.get('lifeline', 'main', 'echo_code') || '*99';
 

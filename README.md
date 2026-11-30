@@ -85,6 +85,8 @@ Script dosyaları `scp -O` ile cihaza kopyalar, varsa Türkçe `.lmo` çevirisin
    * **Şifre:** belirlediğiniz şifre
    * **SIP Sunucu / Alan Adı:** router LAN IP'niz + port (örn. `192.168.1.1:5070`)
    * **Aktarım (Transport):** `UDP`
+
+   ![Linphone Bilgileri penceresi](screenshots/linphone-info-popup.png)
 3. **`*99`** tuşlayın — kendi sesinizi duyuyorsanız kurulum tamamdır!
 4. **`*97`** tuşlayarak diğer tüm kayıtlı telefonları aynı anda çaldırabilirsiniz.
 5. **Android Pil Ayarı:** Gelen aramaların arka planda kaçmaması için Android Ayarlar → Uygulamalar → Linphone → Pil → **Kısıtlanmamış (Unrestricted)** yapın.

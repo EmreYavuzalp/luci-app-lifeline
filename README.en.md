@@ -85,6 +85,8 @@ The script copies the files to the device with `scp -O`, compiles and installs t
    * **Password:** the password you set
    * **SIP server/domain:** your router's LAN IP + port (e.g. `192.168.1.1:5070`)
    * **Transport:** `UDP`
+
+   ![Linphone Info popup](screenshots/linphone-info-popup.png)
 3. Dial **`*99`** — if you hear your own voice, setup is complete!
 4. Dial **`*97`** to ring every other registered phone at once.
 5. **Android battery setting:** so incoming calls don't get missed in the background, set Android Settings → Apps → Linphone → Battery → **Unrestricted**.
