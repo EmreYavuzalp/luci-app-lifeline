@@ -1,44 +1,44 @@
 # luci-app-lifeline
 
-**English** | [Türkçe](README.tr.md)
+**Türkçe** | [English](README.en.md)
 
-**Offline Local Emergency SIP Intercom for OpenWrt Routers** (Asterisk PJSIP + Linphone)
+**Şebekesiz ve İnternetsiz Yerel Acil Durum SIP Intercom** (OpenWrt + Asterisk PJSIP + Linphone)
 
-> **Disclaimer:** This is a helper/experimental open-source project ("as is" / GPL-3.0-or-later). It does not replace official search-and-rescue equipment or emergency call lines (112/911); no warranty is given. For it to keep working during a power outage, the router needs to be powered by a **12V DC mini-UPS**.
-
----
-
-## What does it do?
-
-During an earthquake, disaster, or major outage, mobile GSM base stations can get overloaded in the first minutes and the external internet/fiber line can drop. `luci-app-lifeline` turns any OpenWrt router into a **fully local, cloud-free, carrier-free** voice & video emergency intercom:
-
-* **Zero internet & zero GSM dependency:** every phone (Linphone) within Wi-Fi/LAN range, and any wired SIP/FXS phones, call each other directly through the router.
-* **Single-page management (`Services → Lifeline`):** add a name, extension number (`191`, `192`, ...) and password, then click **Save & Apply Intercom**.
-* **Live online tracking:** see at a glance which phones are registered (`Online` / `Offline`).
-* **Ready-made Linphone setup card:** a *"Linphone Info"* popup per extension with the server IP, username, password, UDP transport, and one-click copy.
-* **Emergency all-call (`*97`):** one code rings **every other registered phone at once**.
-* **Echo self-test (`*99`):** hear your own voice back right after setup to confirm your mic and speaker work.
-* **Direct video passthrough:** optional H.265 / VP9 / H.264 / VP8 video calling support with minimal router CPU usage.
+> **Sorumluluk Reddi / Disclaimer:** Bu proje tamamen yardımcı ve deneysel amaçlı açık kaynak bir yazılımdır ("olduğu gibi" / GPL-3.0-or-later). Resmi arama-kurtarma ekipmanlarının veya acil çağrı hatlarının (112) yerine geçmez; herhangi bir garanti verilmez. Elektrik kesintilerinde çalışması için router'ın bir **12V DC Mini-UPS** ile beslenmesi gerekir.
 
 ---
 
-## Installing on a Router That Already Runs Asterisk (e.g. a Carrier VoIP/IMS Line)
+## Ne İşe Yarar?
 
-This package was designed to run side by side with **another Asterisk setup already running on the router** (for example, an operator's VoIP/IMS fiber voice line) without breaking it:
+Deprem, afet veya büyük kesinti anlarında mobil GSM baz istasyonları ilk dakikalarda kilitlenebilir ve dış internet/Fiber hatları kopabilir. `luci-app-lifeline`, herhangi bir OpenWrt router'ı **tamamen yerel, bulutsuz ve operatörsüz** bir sesli & görüntülü acil durum haberleşme santraline dönüştürür:
 
-* It **never touches or overwrites** the contents of `pjsip.conf` / `extensions.conf`. It writes its own settings into separate files (`pjsip_lifeline.conf`, `extensions_lifeline.conf`) and only adds a **single `#include` line** to the main files (never duplicated if already present).
-* It uses its own **uniquely named transport** (`transport-udp-lifeline`) on port `5070` by default (so it never collides with the standard SIP port `5060`).
-* If an extension number you add (e.g. `101`) **already exists in the main phone system**, it is automatically skipped and a warning is shown in LuCI — it never overwrites an existing line.
-* Turning the intercom "Off" only removes its own extensions; it **never stops or disables the shared `asterisk` service** — your real phone line keeps working.
-* It applies changes with `asterisk -rx "core reload"` + `"pjsip reload"` instead of a full restart (less disruptive to live registrations/calls), and only starts the `asterisk` service itself the very first time it is needed.
-
-This way, both your real phone line and this emergency intercom can run **at the same time, side by side, without touching each other** on the same router.
+* **Sıfır İnternet & Sıfır GSM Bağımlılığı:** Wi-Fi / LAN kapsama alanındaki tüm cep telefonları (Linphone) ve varsa kablolu SIP/FXS telefonlar doğrudan router üzerinden birbirini arar.
+* **Tek Sayfadan Kolay Yönetim (`Servisler → Lifeline`):** İsim, dahili numara (`191`, `192`, ...) ve şifre ekleyip **Kaydet ve Intercom'u Uygula** demeniz yeterlidir.
+* **Canlı Çevrimiçi Takibi:** Hangi telefonların ağa bağlı (`Çevrimiçi` / `Çevrimdışı`) olduğu anlık görünür.
+* **Hazır Linphone Kurulum Kartı:** Her dahili için *"Linphone Bilgileri"* penceresinde Sunucu IP, Kullanıcı, Şifre, UDP ve tek tıkla kopyalama sunar.
+* **Acil Toplu Çağrı (`*97`):** Tek kodla arayan kişi hariç ağdaki **tüm kayıtlı telefonları aynı anda çaldırır**.
+* **Yankı (Echo) Testi (`*99`):** Kurulumu yaptıktan sonra kendi sesinizi duyarak mikrofon ve hoparlörü anında doğrulayabilirsiniz.
+* **Doğrudan Video Geçişi (Passthrough):** İsteğe bağlı olarak H.265 / VP9 / H.264 / VP8 görüntülü arama desteği (router işlemcisini yormaz).
 
 ---
 
-## Requirements
+## Zaten Asterisk Çalışan Bir Router'a Kurulum (örn. Operatör VoIP/IMS Hattı Olan)
 
-Any OpenWrt `24.10` / `25.12+` router (128 MB RAM minimum recommended; very comfortable on 512 MB devices):
+Bu paket, router'da **zaten çalışan başka bir Asterisk kurulumuna** (örneğin bir operatörün VoIP/IMS fiber ses hattı) zarar vermeden yan yana çalışacak şekilde tasarlandı:
+
+* `pjsip.conf` / `extensions.conf`'un **içeriğine asla dokunmaz, üstüne yazmaz.** Kendi ayarlarını ayrı dosyalara (`pjsip_lifeline.conf`, `extensions_lifeline.conf`) yazar ve ana dosyalara sadece **tek satırlık bir `#include` satırı** ekler (zaten varsa tekrar eklemez).
+* Kendine özel, **benzersiz isimli bir transport** kullanır (`transport-udp-lifeline`) ve varsayılan port `5070`'tir (standart SIP portu `5060` ile çakışmaz).
+* Eklediğiniz bir dahili numarası (örn. `101`) **ana telefon sisteminde zaten kayıtlıysa, o numara otomatik olarak atlanır** ve LuCI'de uyarı gösterilir — hiçbir zaman mevcut bir hattı ezmez.
+* Intercom'u "Devre Dışı" yaptığınızda yalnızca kendi dahililerini kaldırır; **paylaşılan `asterisk` servisini asla durdurmaz/kapatmaz** — gerçek telefon hattınız çalışmaya devam eder.
+* Değişiklikleri yeniden başlatma yerine `asterisk -rx "core reload"` + `"pjsip reload"` ile uygular (yaşayan kayıtlı aramalara/SIP registration'larına daha az müdahale eder) ve `asterisk` servisini yalnızca ilk gerektiğinde başlatır.
+
+Bu sayede aynı router üzerinde hem gerçek telefon hattınız hem de bu acil durum intercom'u **aynı anda, birbirine dokunmadan** çalışabilir.
+
+---
+
+## Gereksinimler
+
+Herhangi bir OpenWrt `24.10` / `25.12+` router (minimum 128 MB RAM önerilir; 512 MB RAM cihazlarda çok rahat çalışır):
 
 ```sh
 # OpenWrt 25.12+ (apk)
@@ -46,7 +46,7 @@ apk add asterisk asterisk-pjsip asterisk-bridge-simple \
         asterisk-codec-alaw asterisk-codec-ulaw \
         asterisk-res-rtp-asterisk asterisk-res-clioriginate
 
-# Older OpenWrt (opkg)
+# Eski OpenWrt (opkg)
 opkg update && opkg install asterisk asterisk-pjsip asterisk-bridge-simple \
         asterisk-codec-alaw asterisk-codec-ulaw \
         asterisk-res-rtp-asterisk asterisk-res-clioriginate
@@ -54,44 +54,44 @@ opkg update && opkg install asterisk asterisk-pjsip asterisk-bridge-simple \
 
 ---
 
-## Installation
+## Kurulum
 
-### 1) Building with the OpenWrt Buildroot
+### 1) OpenWrt Buildroot ile Paket Derleme
 
-Copy this folder into your OpenWrt source tree as `package/luci-app-lifeline`:
+Bu klasörü OpenWrt kaynak ağacınızda `package/luci-app-lifeline` altına kopyalayın:
 
 ```sh
 make menuconfig   # LuCI -> Applications -> luci-app-lifeline
 make package/luci-app-lifeline/compile -j$(nproc)
 ```
 
-### 2) Direct Live-Test Install on an Existing OpenWrt Router (`install-live.sh`)
+### 2) Mevcut Bir OpenWrt Router'a Doğrudan Test Kurulumu (`install-live.sh`)
 
 ```sh
 ./install-live.sh root@192.168.1.1
 ```
 
-The script copies the files to the device with `scp -O`, compiles and installs the Turkish `.lmo` translation if available, and clears the `rpcd` cache. LuCI's **Services → Lifeline** page opens afterwards.
+Script dosyaları `scp -O` ile cihaza kopyalar, varsa Türkçe `.lmo` çevirisini derleyip kurar ve `rpcd` önbelleğini temizler. Ardından LuCI'de **Servisler → Lifeline** sayfası açılır.
 
 ---
 
-## Setting Up the Phone (Linphone)
+## Telefon (Linphone) Kurulumu
 
-1. Install **Linphone** on your Android/iOS phone.
-2. Go to **"Use a third party SIP account"** and type in the values from the **Linphone Info** popup in the LuCI UI:
-   * **Username:** e.g. `191`
-   * **Password:** the password you set
-   * **SIP server/domain:** your router's LAN IP + port (e.g. `192.168.1.1:5070`)
-   * **Transport:** `UDP`
-3. Dial **`*99`** — if you hear your own voice, setup is complete!
-4. Dial **`*97`** to ring every other registered phone at once.
-5. **Android battery setting:** so incoming calls don't get missed in the background, set Android Settings → Apps → Linphone → Battery → **Unrestricted**.
+1. Android / iOS telefonunuza **Linphone** uygulamasını kurun.
+2. **"Use a third party SIP account" / "SIP Hesabı Kullan"** seçeneğine girip LuCI arayüzündeki **Linphone Bilgileri** penceresindeki değerleri elle yazın:
+   * **Kullanıcı Adı:** örn. `191`
+   * **Şifre:** belirlediğiniz şifre
+   * **SIP Sunucu / Alan Adı:** router LAN IP'niz + port (örn. `192.168.1.1:5070`)
+   * **Aktarım (Transport):** `UDP`
+3. **`*99`** tuşlayın — kendi sesinizi duyuyorsanız kurulum tamamdır!
+4. **`*97`** tuşlayarak diğer tüm kayıtlı telefonları aynı anda çaldırabilirsiniz.
+5. **Android Pil Ayarı:** Gelen aramaların arka planda kaçmaması için Android Ayarlar → Uygulamalar → Linphone → Pil → **Kısıtlanmamış (Unrestricted)** yapın.
 
-> **Note:** Linphone's own "Scan QR Code" feature was tried, but it turned out not to work with this app's SIP server (the scanned code never triggers any network request) — most likely that feature is only for pairing a device with Linphone's own cloud account, not for third-party SIP servers. Because of this, adding a phone is currently done manually only.
+> **Not:** Linphone'un kendi "Scan QR Code" özelliği denendi ama bu uygulamanın SIP sunucusuyla uyumlu çalışmadığı görüldü (taratılan kod hiç ağ isteği tetiklemiyor) — büyük olasılıkla o özellik yalnızca Linphone'un kendi bulut hesabına cihaz eşlemek için, üçüncü taraf SIP sunucuları için değil. Bu yüzden ekleme şu an yalnızca elle yapılıyor.
 
 ---
 
-## License
+## Lisans
 
-`GPL-3.0-or-later` — see [LICENSE](LICENSE).
-Author/Maintainer: Emre Yavuzalp (`emreyavuzalp2@gmail.com`)
+`GPL-3.0-or-later` — bkz. [LICENSE](LICENSE).
+Geliştirici / Maintainer: Emre Yavuzalp (`emreyavuzalp2@gmail.com`)
