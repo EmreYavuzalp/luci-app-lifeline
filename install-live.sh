@@ -8,9 +8,11 @@ SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 echo "Deploying luci-app-emergency-intercom to $TARGET ..."
 
-# Compile Turkish translation if po2lmo is available in PATH or sibling OpenWrt staging_dir
+# Compile Turkish translation if po2lmo is available in PATH, or point
+# PO2LMO at your OpenWrt build tree's staging_dir/host/bin/po2lmo, e.g.:
+#   PO2LMO=/path/to/openwrt/staging_dir/host/bin/po2lmo ./install-live.sh root@192.168.1.1
 LMO_TMP=""
-PO2LMO="$(command -v po2lmo 2>/dev/null || find /media/emre/Linuxdepobuyuk -maxdepth 5 -path '*/staging_dir/host/bin/po2lmo' 2>/dev/null | head -n 1)"
+PO2LMO="${PO2LMO:-$(command -v po2lmo 2>/dev/null)}"
 if [ -n "$PO2LMO" ] && [ -x "$PO2LMO" ]; then
 	LMO_TMP="/tmp/emergency-intercom.tr.lmo"
 	"$PO2LMO" "$SCRIPT_DIR/po/tr/emergency-intercom.po" "$LMO_TMP"

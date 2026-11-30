@@ -166,8 +166,15 @@ return view.extend({
 		uci.set('emergency_intercom', sec, 'password', pass);
 		uci.set('emergency_intercom', sec, 'enabled', '1');
 
+		// uci.save()/uci.apply() only persist the UCI config — they don't
+		// regenerate the Asterisk pjsip/dialplan include files or reload
+		// Asterisk, so a newly added phone silently stayed inactive until
+		// "Save & Apply Intercom" was clicked separately. Running the
+		// backend's own "apply" here makes Add/Delete take effect
+		// immediately, same as that button does.
 		return uci.save()
 			.then(function() { return uci.apply(); })
+			.then(function() { return fs.exec('/usr/libexec/emergency-intercom', ['apply']); })
 			.then(function() { location.reload(); });
 	},
 
@@ -177,6 +184,7 @@ return view.extend({
 		uci.remove('emergency_intercom', secId);
 		return uci.save()
 			.then(function() { return uci.apply(); })
+			.then(function() { return fs.exec('/usr/libexec/emergency-intercom', ['apply']); })
 			.then(function() { location.reload(); });
 	},
 

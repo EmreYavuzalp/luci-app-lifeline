@@ -224,3 +224,4 @@ msgstr "Acil durum çağrı sistemi ayarları uygulandı."
 
 msgid "Error: "
 msgstr "Hata: "
+
