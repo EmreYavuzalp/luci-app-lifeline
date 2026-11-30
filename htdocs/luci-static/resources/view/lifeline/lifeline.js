@@ -273,7 +273,13 @@ return view.extend({
 			if (contacts[String(e.ext)]) onlineCount++;
 		});
 
-		var statusBadge = st.running
+		// st.running only reflects whether the shared Asterisk daemon
+		// process exists — it can be true even while Lifeline itself is
+		// turned off (e.g. another VoIP line keeps Asterisk running, or it
+		// was started manually during testing). The badge must also check
+		// "enabled", or it misleadingly shows RUNNING for a disabled
+		// Lifeline with zero loaded extensions.
+		var statusBadge = (st.running && enabled)
 			? E('span', { 'style': 'background:#2e7d32;color:#fff;padding:3px 10px;border-radius:12px;font-weight:600;font-size:12px' }, _('RUNNING'))
 			: E('span', { 'style': 'background:#757575;color:#fff;padding:3px 10px;border-radius:12px;font-weight:600;font-size:12px' }, _('STOPPED'));
 
