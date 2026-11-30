@@ -6,6 +6,8 @@
 
 > **Disclaimer:** This is a helper/experimental open-source project ("as is" / GPL-3.0-or-later). It does not replace official search-and-rescue equipment or emergency call lines (112/911); no warranty is given. For it to keep working during a power outage, the router needs to be powered by a **12V DC mini-UPS**.
 
+![LuCI UI](screenshots/web-ui.png)
+
 ---
 
 ## What does it do?
@@ -86,6 +88,12 @@ The script copies the files to the device with `scp -O`, compiles and installs t
 3. Dial **`*99`** — if you hear your own voice, setup is complete!
 4. Dial **`*97`** to ring every other registered phone at once.
 5. **Android battery setting:** so incoming calls don't get missed in the background, set Android Settings → Apps → Linphone → Battery → **Unrestricted**.
+
+### Adding from the Phone (Screenshots)
+
+| 1. "Use a third party SIP account" | 2. "I understand" | 3. Fill in and Login |
+|---|---|---|
+| ![Step 1](screenshots/phone-setup-1.jpg) | ![Step 2](screenshots/phone-setup-2.jpg) | ![Step 3](screenshots/phone-setup-3.jpg) |
 
 > **Note:** Linphone's own "Scan QR Code" feature was tried, but it turned out not to work with this app's SIP server (the scanned code never triggers any network request) — most likely that feature is only for pairing a device with Linphone's own cloud account, not for third-party SIP servers. Because of this, adding a phone is currently done manually only.
 

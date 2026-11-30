@@ -6,6 +6,8 @@
 
 > **Sorumluluk Reddi / Disclaimer:** Bu proje tamamen yardımcı ve deneysel amaçlı açık kaynak bir yazılımdır ("olduğu gibi" / GPL-3.0-or-later). Resmi arama-kurtarma ekipmanlarının veya acil çağrı hatlarının (112) yerine geçmez; herhangi bir garanti verilmez. Elektrik kesintilerinde çalışması için router'ın bir **12V DC Mini-UPS** ile beslenmesi gerekir.
 
+![LuCI arayüzü](screenshots/web-ui.png)
+
 ---
 
 ## Ne İşe Yarar?
@@ -86,6 +88,12 @@ Script dosyaları `scp -O` ile cihaza kopyalar, varsa Türkçe `.lmo` çevirisin
 3. **`*99`** tuşlayın — kendi sesinizi duyuyorsanız kurulum tamamdır!
 4. **`*97`** tuşlayarak diğer tüm kayıtlı telefonları aynı anda çaldırabilirsiniz.
 5. **Android Pil Ayarı:** Gelen aramaların arka planda kaçmaması için Android Ayarlar → Uygulamalar → Linphone → Pil → **Kısıtlanmamış (Unrestricted)** yapın.
+
+### Telefondan Ekleme (Ekran Görüntüleri)
+
+| 1. "Use a third party SIP account" | 2. "Anladım" | 3. Bilgileri girip Login |
+|---|---|---|
+| ![Adım 1](screenshots/phone-setup-1.jpg) | ![Adım 2](screenshots/phone-setup-2.jpg) | ![Adım 3](screenshots/phone-setup-3.jpg) |
 
 > **Not:** Linphone'un kendi "Scan QR Code" özelliği denendi ama bu uygulamanın SIP sunucusuyla uyumlu çalışmadığı görüldü (taratılan kod hiç ağ isteği tetiklemiyor) — büyük olasılıkla o özellik yalnızca Linphone'un kendi bulut hesabına cihaz eşlemek için, üçüncü taraf SIP sunucuları için değil. Bu yüzden ekleme şu an yalnızca elle yapılıyor.
 
