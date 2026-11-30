@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Emre Yavuzalp
 #
-# Backend helper for luci-app-emergency-intercom.
+# Backend helper for luci-app-lifeline.
 #
 # Designed to coexist safely with an Asterisk instance that is already doing
 # something else (e.g. an operator VoIP/IMS line): it NEVER overwrites or
 # truncates the main pjsip.conf/extensions.conf (only appends a single
 # "#include" line to each, once), writes all of its own config into separate
-# *_emergency-intercom.conf files, uses a uniquely-named transport object so
+# *_lifeline.conf files, uses a uniquely-named transport object so
 # it cannot collide with an existing transport-udp, and refuses (skips) any
 # extension number that already exists as a section in the main pjsip.conf.
 # Disabling the intercom never stops or disables the shared asterisk service.
@@ -19,13 +19,13 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 
 PJSIP_CONF=/etc/asterisk/pjsip.conf
 EXT_CONF=/etc/asterisk/extensions.conf
-PJSIP_INCLUDE_NAME="pjsip_emergency-intercom.conf"
-EXT_INCLUDE_NAME="extensions_emergency-intercom.conf"
+PJSIP_INCLUDE_NAME="pjsip_lifeline.conf"
+EXT_INCLUDE_NAME="extensions_lifeline.conf"
 PJSIP_INCLUDE="/etc/asterisk/$PJSIP_INCLUDE_NAME"
 EXT_INCLUDE="/etc/asterisk/$EXT_INCLUDE_NAME"
-MARKER="; Managed by luci-app-emergency-intercom"
-TRANSPORT_NAME="transport-udp-emergency-intercom"
-CONTEXT_NAME="emergency-intercom"
+MARKER="; Managed by luci-app-lifeline"
+TRANSPORT_NAME="transport-udp-lifeline"
+CONTEXT_NAME="lifeline"
 
 json_escape() {
 	printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\r\n'
@@ -37,7 +37,7 @@ sanitize_name() {
 
 detect_lan_ip() {
 	local cfg_ip ip
-	cfg_ip="$(uci -q get emergency_intercom.main.bind_addr 2>/dev/null)"
+	cfg_ip="$(uci -q get lifeline.main.bind_addr 2>/dev/null)"
 	if [ -n "$cfg_ip" ]; then
 		printf '%s' "$cfg_ip"
 		return
@@ -55,10 +55,10 @@ is_asterisk_running() {
 
 cmd_status() {
 	local enabled sip_port lan_ip running installed contacts_json first ext uri ip_port
-	enabled="$(uci -q get emergency_intercom.main.enabled 2>/dev/null)"
+	enabled="$(uci -q get lifeline.main.enabled 2>/dev/null)"
 	[ "$enabled" = "1" ] && enabled="true" || enabled="false"
 
-	sip_port="$(uci -q get emergency_intercom.main.sip_port 2>/dev/null)"
+	sip_port="$(uci -q get lifeline.main.sip_port 2>/dev/null)"
 	[ -n "$sip_port" ] || sip_port="5070"
 
 	lan_ip="$(detect_lan_ip)"
@@ -143,7 +143,7 @@ reload_asterisk() {
 	else
 		# The upstream asterisk package ships /etc/config/asterisk with
 		# "option enabled '0'" by default; its own init script refuses to
-		# start while that is unset, regardless of emergency_intercom's own
+		# start while that is unset, regardless of lifeline's own
 		# "enabled" UCI option. On a factory-fresh router (asterisk never
 		# manually started before) this silently left Asterisk never
 		# running at all, and the LuCI page had no way to tell.
@@ -256,8 +256,8 @@ EOF
 }
 
 clear_includes() {
-	{ printf '%s\n; Emergency Intercom disabled.\n' "$MARKER"; } > "$PJSIP_INCLUDE"
-	{ printf '%s\n; Emergency Intercom disabled.\n' "$MARKER"; } > "$EXT_INCLUDE"
+	{ printf '%s\n; Lifeline disabled.\n' "$MARKER"; } > "$PJSIP_INCLUDE"
+	{ printf '%s\n; Lifeline disabled.\n' "$MARKER"; } > "$EXT_INCLUDE"
 }
 
 cmd_apply() {
@@ -269,7 +269,7 @@ cmd_apply() {
 		return 1
 	fi
 
-	config_load emergency_intercom
+	config_load lifeline
 	config_get enabled main enabled "0"
 	config_get sip_port main sip_port "5070"
 	config_get VIDEO_PASS main video_passthrough "1"
@@ -327,14 +327,14 @@ $MARKER
 
 [$CONTEXT_NAME]
 ; Local Echo self-test ($echo_code)
-exten => $echo_code,1,NoOp(Emergency Intercom Echo Test from \${CALLERID(all)})
+exten => $echo_code,1,NoOp(Lifeline Echo Test from \${CALLERID(all)})
  same => n,Answer()
  same => n,Echo()
  same => n,Hangup()
 
 ; Dummy origin leg used only by the LuCI "Test Et" button (CLI-originated
 ; test call) — answers itself and hangs up, never reached by real phones.
-exten => s,1,NoOp(Emergency Intercom test-call origin leg)
+exten => s,1,NoOp(Lifeline test-call origin leg)
  same => n,Answer()
  same => n,Wait(1)
  same => n,Hangup()
@@ -352,7 +352,7 @@ EOF
 			done
 			if [ -n "$targets" ]; then
 				cat >> "$TMP_EXT" <<EOF
-exten => $intercom_code/$ext,1,NoOp(Emergency Intercom ALL-CALL from $ext)
+exten => $intercom_code/$ext,1,NoOp(Lifeline ALL-CALL from $ext)
  same => n,Dial($targets,$em_ring_to,tT)
  same => n,Hangup()
 EOF
@@ -365,7 +365,7 @@ EOF
 			targets="${targets:+${targets}&}PJSIP/$ext"
 		done
 		cat >> "$TMP_EXT" <<EOF
-exten => $intercom_code,1,NoOp(Emergency Intercom ALL-CALL from \${CALLERID(all)})
+exten => $intercom_code,1,NoOp(Lifeline ALL-CALL from \${CALLERID(all)})
  same => n,Dial($targets,$em_ring_to,tT)
  same => n,Hangup()
 
@@ -386,7 +386,7 @@ EOF
 ; Routes SIP MESSAGE (Linphone chat) between extensions. Without this,
 ; an incoming text gets funneled into the voice context above and fails
 ; silently (Dial() cannot handle a text pseudo-channel).
-exten => _X.,1,NoOp(Emergency Intercom text message to \${EXTEN})
+exten => _X.,1,NoOp(Lifeline text message to \${EXTEN})
  same => n,MessageSend(pjsip:\${EXTEN},\${MESSAGE(from)})
  same => n,Hangup()
 EOF
@@ -413,8 +413,8 @@ EOF
 }
 
 cmd_stop() {
-	uci -q set emergency_intercom.main.enabled='0'
-	uci -q commit emergency_intercom
+	uci -q set lifeline.main.enabled='0'
+	uci -q commit lifeline
 	mkdir -p /etc/asterisk
 	clear_includes
 	ensure_include "$PJSIP_CONF" "$PJSIP_INCLUDE_NAME"
@@ -434,7 +434,7 @@ cmd_testcall() {
 	command -v asterisk >/dev/null 2>&1 || { printf '{"ok":false,"error":"asterisk binary not found"}\n'; return 1; }
 	is_asterisk_running || { printf '{"ok":false,"error":"asterisk is not running"}\n'; return 1; }
 
-	config_load emergency_intercom
+	config_load lifeline
 	config_get enabled main enabled "0"
 	config_get intercom_code main intercom_code "*97"
 	[ -n "$intercom_code" ] || intercom_code="*97"

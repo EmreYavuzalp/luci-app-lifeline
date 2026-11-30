@@ -3,11 +3,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: tr\n"
 
-msgid "Emergency Intercom"
+msgid "Lifeline"
 msgstr "Acil Durum Çağrı Sistemi"
 
-msgid "Offline Emergency SIP Intercom"
-msgstr "Yerel Acil Durum Çağrı Sistemi (İnternetsiz)"
+msgid "Lifeline — Offline Emergency SIP Intercom"
+msgstr "Lifeline — Yerel Acil Durum Çağrı Sistemi (İnternetsiz)"
 
 msgid "Local offline voice & video intercom over Wi-Fi / LAN using Asterisk PJSIP and Linphone. Keeps working even when external internet and GSM networks are down (use a 12V mini-UPS during power outages)."
 msgstr "Asterisk PJSIP ve Linphone kullanarak Wi-Fi / LAN üzerinden yerel, şebekesiz sesli ve görüntülü haberleşme. Dış internet ve GSM şebekeleri kesilse dahi çalışmaya devam eder (elektrik kesintisi için 12V mini-UPS kullanın)."
@@ -54,7 +54,7 @@ msgstr "Asterisk bulunamadı. Lütfen asterisk ve asterisk-pjsip paketlerini yü
 msgid "Intercom Server Settings"
 msgstr "Çağrı Sistemi Sunucu Ayarları"
 
-msgid "Enable Emergency Intercom"
+msgid "Enable Lifeline"
 msgstr "Acil Durum Çağrı Sistemini Etkinleştir"
 
 msgid "Runs a standalone local SIP server (Asterisk PJSIP) on this router with zero internet or GSM dependency."
@@ -219,7 +219,7 @@ msgstr "Asterisk PJSIP ayarları oluşturuluyor ve servis yeniden başlatılıyo
 msgid "Apply failed: "
 msgstr "Uygulama başarısız: "
 
-msgid "Emergency Intercom configuration applied."
+msgid "Lifeline configuration applied."
 msgstr "Acil durum çağrı sistemi ayarları uygulandı."
 
 msgid "Error: "

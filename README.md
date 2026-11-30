@@ -1,4 +1,4 @@
-# luci-app-emergency-intercom
+# luci-app-lifeline
 
 **English** | [Türkçe](README.tr.md)
 
@@ -10,10 +10,10 @@
 
 ## What does it do?
 
-During an earthquake, disaster, or major outage, mobile GSM base stations can get overloaded in the first minutes and the external internet/fiber line can drop. `luci-app-emergency-intercom` turns any OpenWrt router into a **fully local, cloud-free, carrier-free** voice & video emergency intercom:
+During an earthquake, disaster, or major outage, mobile GSM base stations can get overloaded in the first minutes and the external internet/fiber line can drop. `luci-app-lifeline` turns any OpenWrt router into a **fully local, cloud-free, carrier-free** voice & video emergency intercom:
 
 * **Zero internet & zero GSM dependency:** every phone (Linphone) within Wi-Fi/LAN range, and any wired SIP/FXS phones, call each other directly through the router.
-* **Single-page management (`Services → Emergency Intercom`):** add a name, extension number (`191`, `192`, ...) and password, then click **Save & Apply Intercom**.
+* **Single-page management (`Services → Lifeline`):** add a name, extension number (`191`, `192`, ...) and password, then click **Save & Apply Intercom**.
 * **Live online tracking:** see at a glance which phones are registered (`Online` / `Offline`).
 * **Ready-made Linphone setup card:** a *"Linphone Info"* popup per extension with the server IP, username, password, UDP transport, and one-click copy.
 * **Emergency all-call (`*97`):** one code rings **every other registered phone at once**.
@@ -26,8 +26,8 @@ During an earthquake, disaster, or major outage, mobile GSM base stations can ge
 
 This package was designed to run side by side with **another Asterisk setup already running on the router** (for example, an operator's VoIP/IMS fiber voice line) without breaking it:
 
-* It **never touches or overwrites** the contents of `pjsip.conf` / `extensions.conf`. It writes its own settings into separate files (`pjsip_emergency-intercom.conf`, `extensions_emergency-intercom.conf`) and only adds a **single `#include` line** to the main files (never duplicated if already present).
-* It uses its own **uniquely named transport** (`transport-udp-emergency-intercom`) on port `5070` by default (so it never collides with the standard SIP port `5060`).
+* It **never touches or overwrites** the contents of `pjsip.conf` / `extensions.conf`. It writes its own settings into separate files (`pjsip_lifeline.conf`, `extensions_lifeline.conf`) and only adds a **single `#include` line** to the main files (never duplicated if already present).
+* It uses its own **uniquely named transport** (`transport-udp-lifeline`) on port `5070` by default (so it never collides with the standard SIP port `5060`).
 * If an extension number you add (e.g. `101`) **already exists in the main phone system**, it is automatically skipped and a warning is shown in LuCI — it never overwrites an existing line.
 * Turning the intercom "Off" only removes its own extensions; it **never stops or disables the shared `asterisk` service** — your real phone line keeps working.
 * It applies changes with `asterisk -rx "core reload"` + `"pjsip reload"` instead of a full restart (less disruptive to live registrations/calls), and only starts the `asterisk` service itself the very first time it is needed.
@@ -58,11 +58,11 @@ opkg update && opkg install asterisk asterisk-pjsip asterisk-bridge-simple \
 
 ### 1) Building with the OpenWrt Buildroot
 
-Copy this folder into your OpenWrt source tree as `package/luci-app-emergency-intercom`:
+Copy this folder into your OpenWrt source tree as `package/luci-app-lifeline`:
 
 ```sh
-make menuconfig   # LuCI -> Applications -> luci-app-emergency-intercom
-make package/luci-app-emergency-intercom/compile -j$(nproc)
+make menuconfig   # LuCI -> Applications -> luci-app-lifeline
+make package/luci-app-lifeline/compile -j$(nproc)
 ```
 
 ### 2) Direct Live-Test Install on an Existing OpenWrt Router (`install-live.sh`)
@@ -71,7 +71,7 @@ make package/luci-app-emergency-intercom/compile -j$(nproc)
 ./install-live.sh root@192.168.1.1
 ```
 
-The script copies the files to the device with `scp -O`, compiles and installs the Turkish `.lmo` translation if available, and clears the `rpcd` cache. LuCI's **Services → Emergency Intercom** page opens afterwards.
+The script copies the files to the device with `scp -O`, compiles and installs the Turkish `.lmo` translation if available, and clears the `rpcd` cache. LuCI's **Services → Lifeline** page opens afterwards.
 
 ---
 

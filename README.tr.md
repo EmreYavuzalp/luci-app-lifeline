@@ -1,4 +1,4 @@
-# luci-app-emergency-intercom
+# luci-app-lifeline
 
 [English](README.md) | **Türkçe**
 
@@ -10,10 +10,10 @@
 
 ## Ne İşe Yarar?
 
-Deprem, afet veya büyük kesinti anlarında mobil GSM baz istasyonları ilk dakikalarda kilitlenebilir ve dış internet/Fiber hatları kopabilir. `luci-app-emergency-intercom`, herhangi bir OpenWrt router'ı **tamamen yerel, bulutsuz ve operatörsüz** bir sesli & görüntülü acil durum haberleşme santraline dönüştürür:
+Deprem, afet veya büyük kesinti anlarında mobil GSM baz istasyonları ilk dakikalarda kilitlenebilir ve dış internet/Fiber hatları kopabilir. `luci-app-lifeline`, herhangi bir OpenWrt router'ı **tamamen yerel, bulutsuz ve operatörsüz** bir sesli & görüntülü acil durum haberleşme santraline dönüştürür:
 
 * **Sıfır İnternet & Sıfır GSM Bağımlılığı:** Wi-Fi / LAN kapsama alanındaki tüm cep telefonları (Linphone) ve varsa kablolu SIP/FXS telefonlar doğrudan router üzerinden birbirini arar.
-* **Tek Sayfadan Kolay Yönetim (`Servisler → Acil Durum Intercom`):** İsim, dahili numara (`191`, `192`, ...) ve şifre ekleyip **Kaydet ve Intercom'u Uygula** demeniz yeterlidir.
+* **Tek Sayfadan Kolay Yönetim (`Servisler → Lifeline`):** İsim, dahili numara (`191`, `192`, ...) ve şifre ekleyip **Kaydet ve Intercom'u Uygula** demeniz yeterlidir.
 * **Canlı Çevrimiçi Takibi:** Hangi telefonların ağa bağlı (`Çevrimiçi` / `Çevrimdışı`) olduğu anlık görünür.
 * **Hazır Linphone Kurulum Kartı:** Her dahili için *"Linphone Bilgileri"* penceresinde Sunucu IP, Kullanıcı, Şifre, UDP ve tek tıkla kopyalama sunar.
 * **Acil Toplu Çağrı (`*97`):** Tek kodla arayan kişi hariç ağdaki **tüm kayıtlı telefonları aynı anda çaldırır**.
@@ -26,8 +26,8 @@ Deprem, afet veya büyük kesinti anlarında mobil GSM baz istasyonları ilk dak
 
 Bu paket, router'da **zaten çalışan başka bir Asterisk kurulumuna** (örneğin bir operatörün VoIP/IMS fiber ses hattı) zarar vermeden yan yana çalışacak şekilde tasarlandı:
 
-* `pjsip.conf` / `extensions.conf`'un **içeriğine asla dokunmaz, üstüne yazmaz.** Kendi ayarlarını ayrı dosyalara (`pjsip_emergency-intercom.conf`, `extensions_emergency-intercom.conf`) yazar ve ana dosyalara sadece **tek satırlık bir `#include` satırı** ekler (zaten varsa tekrar eklemez).
-* Kendine özel, **benzersiz isimli bir transport** kullanır (`transport-udp-emergency-intercom`) ve varsayılan port `5070`'tir (standart SIP portu `5060` ile çakışmaz).
+* `pjsip.conf` / `extensions.conf`'un **içeriğine asla dokunmaz, üstüne yazmaz.** Kendi ayarlarını ayrı dosyalara (`pjsip_lifeline.conf`, `extensions_lifeline.conf`) yazar ve ana dosyalara sadece **tek satırlık bir `#include` satırı** ekler (zaten varsa tekrar eklemez).
+* Kendine özel, **benzersiz isimli bir transport** kullanır (`transport-udp-lifeline`) ve varsayılan port `5070`'tir (standart SIP portu `5060` ile çakışmaz).
 * Eklediğiniz bir dahili numarası (örn. `101`) **ana telefon sisteminde zaten kayıtlıysa, o numara otomatik olarak atlanır** ve LuCI'de uyarı gösterilir — hiçbir zaman mevcut bir hattı ezmez.
 * Intercom'u "Devre Dışı" yaptığınızda yalnızca kendi dahililerini kaldırır; **paylaşılan `asterisk` servisini asla durdurmaz/kapatmaz** — gerçek telefon hattınız çalışmaya devam eder.
 * Değişiklikleri yeniden başlatma yerine `asterisk -rx "core reload"` + `"pjsip reload"` ile uygular (yaşayan kayıtlı aramalara/SIP registration'larına daha az müdahale eder) ve `asterisk` servisini yalnızca ilk gerektiğinde başlatır.
@@ -58,11 +58,11 @@ opkg update && opkg install asterisk asterisk-pjsip asterisk-bridge-simple \
 
 ### 1) OpenWrt Buildroot ile Paket Derleme
 
-Bu klasörü OpenWrt kaynak ağacınızda `package/luci-app-emergency-intercom` altına kopyalayın:
+Bu klasörü OpenWrt kaynak ağacınızda `package/luci-app-lifeline` altına kopyalayın:
 
 ```sh
-make menuconfig   # LuCI -> Applications -> luci-app-emergency-intercom
-make package/luci-app-emergency-intercom/compile -j$(nproc)
+make menuconfig   # LuCI -> Applications -> luci-app-lifeline
+make package/luci-app-lifeline/compile -j$(nproc)
 ```
 
 ### 2) Mevcut Bir OpenWrt Router'a Doğrudan Test Kurulumu (`install-live.sh`)
@@ -71,7 +71,7 @@ make package/luci-app-emergency-intercom/compile -j$(nproc)
 ./install-live.sh root@192.168.1.1
 ```
 
-Script dosyaları `scp -O` ile cihaza kopyalar, varsa Türkçe `.lmo` çevirisini derleyip kurar ve `rpcd` önbelleğini temizler. Ardından LuCI'de **Servisler → Acil Durum Intercom** sayfası açılır.
+Script dosyaları `scp -O` ile cihaza kopyalar, varsa Türkçe `.lmo` çevirisini derleyip kurar ve `rpcd` önbelleğini temizler. Ardından LuCI'de **Servisler → Lifeline** sayfası açılır.
 
 ---
 

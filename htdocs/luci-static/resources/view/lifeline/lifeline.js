@@ -23,7 +23,7 @@ function genPassword(len) {
 
 function nextFreeExt() {
 	var used = {};
-	uci.sections('emergency_intercom', 'extension').forEach(function(s) {
+	uci.sections('lifeline', 'extension').forEach(function(s) {
 		if (s.ext) used[String(s.ext)] = true;
 	});
 	for (var n = 191; n <= 999; n++) {
@@ -64,8 +64,8 @@ return view.extend({
 
 	load: function() {
 		return Promise.all([
-			uci.load('emergency_intercom'),
-			fs.exec('/usr/libexec/emergency-intercom', ['status']).then(function(res) {
+			uci.load('lifeline'),
+			fs.exec('/usr/libexec/lifeline', ['status']).then(function(res) {
 				return parseJsonSafe(res.stdout, {
 					running: false, enabled: false, asterisk_installed: false,
 					lan_ip: '192.168.1.1', sip_port: 5070, contacts: {}
@@ -81,11 +81,11 @@ return view.extend({
 
 	showLinphoneModal: function(extObj) {
 		var st = this.status || {};
-		var server = uci.get('emergency_intercom', 'main', 'bind_addr') || st.lan_ip || '192.168.1.1';
-		var port = uci.get('emergency_intercom', 'main', 'sip_port') || st.sip_port || '5070';
+		var server = uci.get('lifeline', 'main', 'bind_addr') || st.lan_ip || '192.168.1.1';
+		var port = uci.get('lifeline', 'main', 'sip_port') || st.sip_port || '5070';
 		var serverDisplay = (String(port) === '5070') ? server : (server + ':' + port);
-		var intercomCode = uci.get('emergency_intercom', 'main', 'intercom_code') || '*97';
-		var echoCode = uci.get('emergency_intercom', 'main', 'echo_code') || '*99';
+		var intercomCode = uci.get('lifeline', 'main', 'intercom_code') || '*97';
+		var echoCode = uci.get('lifeline', 'main', 'echo_code') || '*99';
 
 		function infoRow(label, val) {
 			var copyBtn = E('button', {
@@ -151,7 +151,7 @@ return view.extend({
 		if (!/^[0-9]{2,10}$/.test(ext))
 			return ui.addNotification(null, E('p', _('Extension must be 2 to 10 digits (e.g. 191).')), 'warning');
 
-		var dup = uci.sections('emergency_intercom', 'extension').some(function(s) {
+		var dup = uci.sections('lifeline', 'extension').some(function(s) {
 			return String(s.ext) === ext;
 		});
 		if (dup)
@@ -160,11 +160,11 @@ return view.extend({
 		if (!pass || pass.length < 4)
 			return ui.addNotification(null, E('p', _('Password must be at least 4 characters.')), 'warning');
 
-		var sec = uci.add('emergency_intercom', 'extension');
-		uci.set('emergency_intercom', sec, 'name', name || ('Phone ' + ext));
-		uci.set('emergency_intercom', sec, 'ext', ext);
-		uci.set('emergency_intercom', sec, 'password', pass);
-		uci.set('emergency_intercom', sec, 'enabled', '1');
+		var sec = uci.add('lifeline', 'extension');
+		uci.set('lifeline', sec, 'name', name || ('Phone ' + ext));
+		uci.set('lifeline', sec, 'ext', ext);
+		uci.set('lifeline', sec, 'password', pass);
+		uci.set('lifeline', sec, 'enabled', '1');
 
 		// uci.save()/uci.apply() only persist the UCI config — they don't
 		// regenerate the Asterisk pjsip/dialplan include files or reload
@@ -174,22 +174,22 @@ return view.extend({
 		// immediately, same as that button does.
 		return uci.save()
 			.then(function() { return uci.apply(); })
-			.then(function() { return fs.exec('/usr/libexec/emergency-intercom', ['apply']); })
+			.then(function() { return fs.exec('/usr/libexec/lifeline', ['apply']); })
 			.then(function() { location.reload(); });
 	},
 
 	handleDeleteExtension: function(secId, label) {
 		if (!confirm(_('Remove extension %s?').format(label)))
 			return;
-		uci.remove('emergency_intercom', secId);
+		uci.remove('lifeline', secId);
 		return uci.save()
 			.then(function() { return uci.apply(); })
-			.then(function() { return fs.exec('/usr/libexec/emergency-intercom', ['apply']); })
+			.then(function() { return fs.exec('/usr/libexec/lifeline', ['apply']); })
 			.then(function() { location.reload(); });
 	},
 
 	handleTestCall: function() {
-		return fs.exec('/usr/libexec/emergency-intercom', ['testcall'])
+		return fs.exec('/usr/libexec/lifeline', ['testcall'])
 			.then(function(res) {
 				var out = parseJsonSafe(res.stdout, { ok: false, error: res.stderr || 'Unknown error' });
 				if (!out.ok)
@@ -213,18 +213,18 @@ return view.extend({
 		if (!/^[0-9]{2,5}$/.test(sipPort))
 			return ui.addNotification(null, E('p', _('Invalid SIP port.')), 'warning');
 
-		if (!uci.get('emergency_intercom', 'main'))
-			uci.add('emergency_intercom', 'settings', 'main');
+		if (!uci.get('lifeline', 'main'))
+			uci.add('lifeline', 'settings', 'main');
 
-		uci.set('emergency_intercom', 'main', 'enabled', enabled);
-		uci.set('emergency_intercom', 'main', 'sip_port', sipPort);
+		uci.set('lifeline', 'main', 'enabled', enabled);
+		uci.set('lifeline', 'main', 'sip_port', sipPort);
 		if (bindAddr)
-			uci.set('emergency_intercom', 'main', 'bind_addr', bindAddr);
+			uci.set('lifeline', 'main', 'bind_addr', bindAddr);
 		else
-			uci.unset('emergency_intercom', 'main', 'bind_addr');
-		uci.set('emergency_intercom', 'main', 'video_passthrough', video);
-		uci.set('emergency_intercom', 'main', 'intercom_code', intercomCode);
-		uci.set('emergency_intercom', 'main', 'echo_code', echoCode);
+			uci.unset('lifeline', 'main', 'bind_addr');
+		uci.set('lifeline', 'main', 'video_passthrough', video);
+		uci.set('lifeline', 'main', 'intercom_code', intercomCode);
+		uci.set('lifeline', 'main', 'echo_code', echoCode);
 
 		ui.showModal(_('Applying Configuration'), [
 			E('p', { 'class': 'spinning' }, _('Generating Asterisk PJSIP configuration and restarting service...'))
@@ -232,14 +232,14 @@ return view.extend({
 
 		return uci.save()
 			.then(function() { return uci.apply(); })
-			.then(function() { return fs.exec('/usr/libexec/emergency-intercom', ['apply']); })
+			.then(function() { return fs.exec('/usr/libexec/lifeline', ['apply']); })
 			.then(function(res) {
 				ui.hideModal();
 				var out = parseJsonSafe(res.stdout, { ok: false, error: res.stderr || 'Unknown error' });
 				if (!out.ok) {
 					ui.addNotification(null, E('p', _('Apply failed: ') + (out.error || '')), 'danger');
 				} else {
-					ui.addNotification(null, E('p', _('Emergency Intercom configuration applied.')), 'info');
+					ui.addNotification(null, E('p', _('Lifeline configuration applied.')), 'info');
 					if (out.skipped && out.skipped.length) {
 						ui.addNotification(null, E('p',
 							_('These extension numbers already exist in the main phone system and were skipped: %s')
@@ -259,14 +259,14 @@ return view.extend({
 		var st = data[1] || {};
 		this.status = st;
 
-		var enabled = uci.get('emergency_intercom', 'main', 'enabled') === '1';
-		var sipPort = uci.get('emergency_intercom', 'main', 'sip_port') || '5070';
-		var bindAddr = uci.get('emergency_intercom', 'main', 'bind_addr') || '';
-		var video = uci.get('emergency_intercom', 'main', 'video_passthrough') !== '0';
-		var intercomCode = uci.get('emergency_intercom', 'main', 'intercom_code') || '*97';
-		var echoCode = uci.get('emergency_intercom', 'main', 'echo_code') || '*99';
+		var enabled = uci.get('lifeline', 'main', 'enabled') === '1';
+		var sipPort = uci.get('lifeline', 'main', 'sip_port') || '5070';
+		var bindAddr = uci.get('lifeline', 'main', 'bind_addr') || '';
+		var video = uci.get('lifeline', 'main', 'video_passthrough') !== '0';
+		var intercomCode = uci.get('lifeline', 'main', 'intercom_code') || '*97';
+		var echoCode = uci.get('lifeline', 'main', 'echo_code') || '*99';
 
-		var extensions = uci.sections('emergency_intercom', 'extension');
+		var extensions = uci.sections('lifeline', 'extension');
 		var contacts = st.contacts || {};
 		var onlineCount = 0;
 		extensions.forEach(function(e) {
@@ -315,7 +315,7 @@ return view.extend({
 
 		var settingsCard = E('div', { 'class': 'cbi-section' }, [
 			E('h3', {}, _('Intercom Server Settings')),
-			formRow(_('Enable Emergency Intercom'),
+			formRow(_('Enable Lifeline'),
 				E('input', { 'type': 'checkbox', 'id': 'ei-enabled', 'checked': enabled ? '' : null }),
 				_('Runs a standalone local SIP server (Asterisk PJSIP) on this router with zero internet or GSM dependency.')),
 			formRow(_('SIP Port (UDP)'),
@@ -415,7 +415,7 @@ return view.extend({
 		]);
 
 		return E('div', {}, [
-			E('h2', {}, _('Offline Emergency SIP Intercom')),
+			E('h2', {}, _('Lifeline — Offline Emergency SIP Intercom')),
 			E('p', { 'style': 'opacity:0.75;margin-bottom:14px' },
 				_('Local offline voice & video intercom over Wi-Fi / LAN using Asterisk PJSIP and Linphone. Keeps working even when external internet and GSM networks are down (use a 12V mini-UPS during power outages).')),
 			warnBox,

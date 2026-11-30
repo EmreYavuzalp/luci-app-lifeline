@@ -1,0 +1,19 @@
+{
+	"luci-app-lifeline": {
+		"description": "Manage Lifeline (Offline Emergency SIP Intercom)",
+		"read": {
+			"uci": [ "lifeline", "network" ],
+			"file": {
+				"/usr/libexec/lifeline status": [ "exec" ]
+			}
+		},
+		"write": {
+			"uci": [ "lifeline" ],
+			"file": {
+				"/usr/libexec/lifeline apply": [ "exec" ],
+				"/usr/libexec/lifeline stop": [ "exec" ],
+				"/usr/libexec/lifeline testcall": [ "exec" ]
+			}
+		}
+	}
+}

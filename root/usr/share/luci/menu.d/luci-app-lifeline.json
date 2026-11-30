@@ -1,0 +1,14 @@
+{
+	"admin/services/lifeline": {
+		"title": "Lifeline",
+		"order": 65,
+		"action": {
+			"type": "view",
+			"path": "lifeline/lifeline"
+		},
+		"depends": {
+			"acl": [ "luci-app-lifeline" ],
+			"uci": { "lifeline": true }
+		}
+	}
+}
